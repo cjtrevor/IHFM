@@ -10,6 +10,18 @@ namespace IHFM.VAF
 {
     public partial class Configuration
     {
+        [MFClass]
+        public MFIdentifier Assignment_Assignment = "{79F7FFC3-6633-4B52-9E67-BCB7638DA379}";
+        [MFClass]
+        public MFIdentifier Assignment_HeadOffice = "{81543D0C-F897-4A9A-A65C-BCB8F3455E8D}";
+        [MFClass]
+        public MFIdentifier Assignment_Healthcare = "{25E8A729-4722-45AD-AC83-976FA285BA28}";
+
+        [MFPropertyDef]
+        public MFIdentifier Assignment_AssignedTo = "{9BC2CAF4-2936-4B60-8B67-E7E6B935FB32}";
+        [MFPropertyDef]
+        public MFIdentifier Assignment_Site = "MFiles.Property.Assignmentsite";
+
         //Property Aliases
         [MFPropertyDef(Required = true)]
         public MFIdentifier SiteCarers = "MFiles.Property.SiteCarers";

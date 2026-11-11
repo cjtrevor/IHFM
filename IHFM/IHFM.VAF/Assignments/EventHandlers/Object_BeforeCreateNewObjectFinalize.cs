@@ -18,6 +18,24 @@ namespace IHFM.VAF
             StaffPropertyService staffPropertyService = new StaffPropertyService(env.ObjVerEx.Vault, Configuration);
             int createdByID = env.ObjVerEx.Properties.SearchForProperty((int)MFBuiltInPropertyDef.MFBuiltInPropertyDefCreatedBy).TypedValue.GetLookupID();
 
+            if (env.ObjVerEx.Class == Configuration.Assignment_Assignment.ID
+                || env.ObjVerEx.Class == Configuration.Assignment_HeadOffice.ID
+                || env.ObjVerEx.Class == Configuration.Assignment_Healthcare.ID
+            )
+            {
+                var assignedTo = env.ObjVerEx.GetProperty(Configuration.Assignment_AssignedTo).Value.GetValueAsLookups();
+
+                if (assignedTo.Count > 0)
+                {
+                    var assignedToLookup = assignedTo[1];
+                    ObjVerEx staff = staffPropertyService.GetStaffObjVerExForUserId(assignedToLookup.Item);
+                    ObjVerEx site = staffPropertyService.GetSiteObjectFromStaff(staff);                    
+                    var baseSiteID = site.GetPropertyText(Configuration.BaseSiteID);
+
+                    env.ObjVerEx.SetProperty(Configuration.Assignment_Site, MFDataType.MFDatatypeLookup, int.Parse(baseSiteID));
+                }
+            }
+
             //Site Carers
             SetAssignmentUsers(staffPropertyService, Configuration.SiteCarers, env.ObjVerEx, createdByID);
 
