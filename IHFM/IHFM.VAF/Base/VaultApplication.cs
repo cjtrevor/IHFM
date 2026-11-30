@@ -43,10 +43,18 @@ namespace IHFM.VAF
                 TaskQueueBackgroundOperationManager.StartScheduledBackgroundOperation("Daily Resident Progress Note Generation",
                 Configuration.GenerateProgressNotesPerResidentSchedule, (job) =>
                 {
-                    base.PermanentVault.ExtensionMethodOperations.ExecuteVaultExtensionMethod("GenerateProgressNotesPerResident", "");
+                    try
+                    {
+                        base.PermanentVault.ExtensionMethodOperations.ExecuteVaultExtensionMethod("GenerateProgressNotesPerResident", "");
 
-                    SysUtils.ReportInfoToEventLog(
-                        $"IHFM: GenerateProgressNotesPerResident completed");
+                        SysUtils.ReportInfoToEventLog(
+                            $"IHFM: GenerateProgressNotesPerResident completed");
+                    }
+                    catch (Exception ex)
+                    {
+                        SysUtils.ReportErrorToEventLog("IHFM: GenerateProgressNotesPerResident FAILED", ex);
+                        throw; // keep the task marked as failed in the VAF dashboard
+                    }
                 });
             }
             catch (Exception e)

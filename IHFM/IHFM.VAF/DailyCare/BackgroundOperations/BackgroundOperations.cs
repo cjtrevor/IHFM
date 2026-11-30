@@ -25,6 +25,8 @@ namespace IHFM.VAF
             }
 
             List<int> residentsToProcess = new List<int>();
+            List<string> skippedResidents = new List<string>();
+            int sitesEnabled = 0;
 
             SiteSearchService siteSearchService = new SiteSearchService(vault, configuration);
             ResidentSearchService residentSearchService = new ResidentSearchService(vault, configuration);
@@ -44,33 +46,66 @@ namespace IHFM.VAF
 
                 if (siteConfig != null && siteConfig.HasValue(configuration.SiteConfig_GenerateAutoInterim) && siteConfig.GetProperty(configuration.SiteConfig_GenerateAutoInterim).GetValue<bool>())
                 {
+                    sitesEnabled++;
                     List<ObjVerEx> siteResidents = residents.Where(x => x.GetLookupID(configuration.BaseSiteID) == baseSiteID).ToList();
 
                     foreach (ObjVerEx resident in siteResidents)
                     {
-                        var currentRoomLookup = resident.GetProperty(configuration.CurrentRoom).TypedValue.GetValueAsLookup();
-                        if (currentRoomLookup == null)
-                            continue;
+                        // One bad resident (missing Current Room property, destroyed room, ...) must not stop the
+                        // whole run: previously an exception here meant no XML file for any site.
+                        try
+                        {
+                            if (!resident.HasProperty(configuration.CurrentRoom) || !resident.HasValue(configuration.CurrentRoom))
+                            {
+                                skippedResidents.Add($"{resident.ObjID.ID} (no current room)");
+                                continue;
+                            }
 
-                        var roomObject = new ObjVerEx(vault, currentRoomLookup);
-                        if (roomObject == null || roomObject.IsDeleted)
-                            continue;
+                            var currentRoomLookup = resident.GetProperty(configuration.CurrentRoom).TypedValue.GetValueAsLookup();
+                            if (currentRoomLookup == null)
+                            {
+                                skippedResidents.Add($"{resident.ObjID.ID} (no current room)");
+                                continue;
+                            }
 
-                        var currentRoomZoneId = roomObject.GetLookupID(configuration.Room_Zone);
+                            var roomObject = new ObjVerEx(vault, currentRoomLookup);
+                            if (roomObject.IsDeleted)
+                            {
+                                skippedResidents.Add($"{resident.ObjID.ID} (room deleted)");
+                                continue;
+                            }
 
-                        if (includedZoneIds.Contains(currentRoomZoneId))
-                            residentsToProcess.Add(resident.ObjID.ID);
+                            var currentRoomZoneId = roomObject.GetLookupID(configuration.Room_Zone);
+
+                            if (includedZoneIds.Contains(currentRoomZoneId))
+                                residentsToProcess.Add(resident.ObjID.ID);
+                        }
+                        catch (Exception ex)
+                        {
+                            skippedResidents.Add($"{resident.ObjID.ID} (error: {ex.Message})");
+                        }
                     }
                 }
             }
 
-            CreateXMLFile(residentsToProcess, configuration);
+            string filePath = CreateXMLFile(residentsToProcess, configuration);
+
+            string summary = $"IHFM: GenerateProgressNotesPerResident - sites with auto interim enabled: {sitesEnabled}, " +
+                $"residents included: {residentsToProcess.Count}, file: {filePath ?? "none written"}";
+            if (skippedResidents.Any())
+                summary += $"{Environment.NewLine}Skipped resident IDs: {string.Join(", ", skippedResidents)}";
+
+            if (filePath == null || skippedResidents.Any())
+                SysUtils.ReportToEventLog(summary, System.Diagnostics.EventLogEntryType.Warning);
+            else
+                SysUtils.ReportInfoToEventLog(summary);
         }
 
-        private void CreateXMLFile(List<int> residents, Configuration configuration)
+        /// <returns>The path of the file written, or null when there was nothing to write.</returns>
+        private string CreateXMLFile(List<int> residents, Configuration configuration)
         {
-            if (residents != null && !residents.Any())
-                return;
+            if (residents == null || !residents.Any())
+                return null;
 
             var importElement = new XElement("Import");
 
@@ -88,12 +123,13 @@ namespace IHFM.VAF
             }
 
             if (!importElement.Elements("Item").Any())
-                return;
+                return null;
 
             var doc = new XDocument(new XDeclaration("1.0", "utf-8", null), importElement);
 
             string filePath = Path.Combine(configuration.ProgressNotesExportPath, $"ProgressNotesExportPerResident_{DateTime.Now.ToString("yyyyMMdd_HH-mm-ss")}.xml");
             doc.Save(filePath);
+            return filePath;
         }
 
         private bool IsValidPath(string path)
