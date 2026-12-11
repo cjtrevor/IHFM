@@ -7,11 +7,6 @@ namespace IHFM.VAF
 {
     public partial class VaultApplication
     {
-        /// <summary>
-        /// Emails the staff member in "Assign To:" when an Enquiry is created (same mechanism as Chevrah Shift Allocation).
-        /// Body is a placeholder for now: just the enquiry object ID.
-        /// A mail failure is logged to the event log and does not block the enquiry being created.
-        /// </summary>
         // DISABLED until the client's SMTP details are configured. Uncomment to switch the email on.
         //[EventHandler(MFEventHandlerType.MFEventHandlerAfterCreateNewObjectFinalize, Class = "MFiles.Class.Enquiry")]
         public void Enquiry_AfterCreateNewObjectFinalize(EventHandlerEnvironment env)
