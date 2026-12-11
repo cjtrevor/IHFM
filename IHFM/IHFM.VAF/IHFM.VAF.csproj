@@ -1,4 +1,4 @@
-﻿<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+﻿<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
@@ -8,10 +8,11 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>IHFM.VAF</RootNamespace>
     <AssemblyName>IHFM.VAF</AssemblyName>
-    <TargetFrameworkVersion>v4.5</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
+    <TargetFrameworkProfile />
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
@@ -153,6 +154,9 @@
     <Compile Include="Resident\Services\ResidentSearchService.cs" />
     <Compile Include="Enquiry\Configuration\Configuration.cs" />
     <Compile Include="Enquiry\EventHandlers\Object_AfterCheckInChangesFinalize.cs" />
+    <Compile Include="Enquiry\EventHandlers\Object_AfterCreateNewObjectFinalize.cs" />
+    <Compile Include="Email\Configuration\Configuration.cs" />
+    <Compile Include="Email\Services\EmailService.cs" />
     <Compile Include="Room\Configuration\Configuration.cs" />
     <Compile Include="Room\EventHandlers\Object_AfterCheckInChangesFinalize.cs" />
     <Compile Include="Room\EventHandlers\Object_BeforeCreateNewObjectFinalize.cs" />

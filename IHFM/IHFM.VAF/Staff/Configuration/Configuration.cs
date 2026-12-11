@@ -20,5 +20,8 @@ namespace IHFM.VAF
 
         [MFPropertyDef]
         public MFIdentifier Staff_Site = "MFiles.Property.BaseSite";
+
+        [MFPropertyDef]
+        public MFIdentifier Staff_EmailAddress = "MFiles.Property.EmailAddressStaff";
     }
 }

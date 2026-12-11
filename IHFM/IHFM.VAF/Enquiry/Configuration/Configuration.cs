@@ -12,6 +12,8 @@ namespace IHFM.VAF
         public MFIdentifier Enquiry_Class = "MFiles.Class.Enquiry";
 
         public MFIdentifier Enquiry_ExistingClient = "MFiles.Property.ExistingClient";
+        [MFPropertyDef]
+        public MFIdentifier Enquiry_AssignTo = "MFiles.Property.AssignTo";
         public MFIdentifier EnquirySupportDocuments_ExistingClient = "MFiles.Property.ExistingClient";
         public MFIdentifier EnquirySupportDocuments_SupportDocumentType = "MFiles.Property.SupportDocumentType";
     }
