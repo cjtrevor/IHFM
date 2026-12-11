@@ -11,6 +11,8 @@ namespace IHFM.VAF
         {
             //AgeCalculationService ageCalculationService = new AgeCalculationService();
             //ageCalculationService.RefreshAge(env.ObjVerEx, Configuration, false);
+
+            new NokAgeService(Configuration).SetNokAges(env.ObjVerEx);
         }
     }
 }

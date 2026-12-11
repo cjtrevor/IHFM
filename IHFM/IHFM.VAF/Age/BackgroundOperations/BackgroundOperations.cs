@@ -21,6 +21,51 @@ namespace IHFM.VAF
             });
         }
 
+        /// <summary>
+        /// Keeps Age Nok 1..10 current as birthdays pass (and backfills existing residents on the first run).
+        /// Only residents where an age actually changes are checked out and in.
+        /// </summary>
+        public string RefreshNokAges(Vault vault, Configuration configuration)
+        {
+            ResidentSearchService residentSearchService = new ResidentSearchService(vault, configuration);
+            NokAgeService nokAgeService = new NokAgeService(configuration);
+
+            List<ObjVerEx> residents = residentSearchService.GetAllActiveResidents();
+            int updated = 0;
+            int failed = 0;
+
+            foreach (ObjVerEx resident in residents)
+            {
+                Dictionary<MFiles.VAF.Configuration.MFIdentifier, int?> changes = nokAgeService.GetNokAgeChanges(resident);
+                if (changes.Count == 0)
+                    continue;
+
+                bool checkedOut = false;
+                try
+                {
+                    resident.CheckOut();
+                    checkedOut = true;
+
+                    nokAgeService.ApplyNokAgeChanges(resident, changes);
+                    resident.SaveProperties();
+                    resident.CheckIn();
+                    updated++;
+                }
+                catch (Exception e)
+                {
+                    failed++;
+                    SysUtils.ReportErrorToEventLog($"IHFM: RefreshNokAges failed for resident {resident.ID}", e);
+
+                    if (checkedOut)
+                    {
+                        try { resident.ForceUndoCheckout(); } catch { }
+                    }
+                }
+            }
+
+            return $"Residents checked: {residents.Count}, updated: {updated}, failed: {failed}";
+        }
+
         public void SetAverageSiteAges(Vault vault, Configuration configuration)
         {
             ResidentSearchService residentSearchService = new ResidentSearchService(vault, configuration);

@@ -23,5 +23,11 @@ namespace IHFM.VAF
 			new AgeBackgroundOperations().SetAverageSiteAges(env.Vault, Configuration);
 			return "Completed";
         }
+
+		[VaultExtensionMethod("RefreshNokAges", RequiredVaultAccess = MFVaultAccess.MFVaultAccessNone)]
+		public string RefreshNokAges(EventHandlerEnvironment env)
+		{
+			return new AgeBackgroundOperations().RefreshNokAges(env.Vault, Configuration);
+		}
 	}
 }

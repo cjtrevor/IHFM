@@ -50,6 +50,15 @@ namespace IHFM.VAF
                     SysUtils.ReportInfoToEventLog(
                         $"IHFM: GenerateProgressNotesPerResident completed");
                 });
+
+                TaskQueueBackgroundOperationManager.StartScheduledBackgroundOperation("Daily Next of Kin Age Refresh",
+                Configuration.NokAgeRefreshSchedule, (job) =>
+                {
+                    string result = base.PermanentVault.ExtensionMethodOperations.ExecuteVaultExtensionMethod("RefreshNokAges", "");
+
+                    SysUtils.ReportInfoToEventLog(
+                        $"IHFM: RefreshNokAges completed. {result}");
+                });
             }
             catch (Exception e)
             {
